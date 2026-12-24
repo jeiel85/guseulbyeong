@@ -93,8 +93,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { sound.release(); super.onDestroy() }
 }
 
-private val WORDS = listOf("제자리를 찾으니 마음도 가지런해요.", "한 알씩 옮기면 돼요.", "빈 병 하나가 큰 도움이 돼요.", "섞였던 것도 결국 모여요.", "오늘도 한 칸, 말끔히 정리했어요.")
-
 private class Fly(var at: Offset, val speed: Offset, var life: Float, val size: Float, val beat: Float)
 /** A bead on its way from one jar to another. */
 private class Hop(val colour: Int, val from: Offset, val to: Offset, val into: Int, var done: Float = 0f)
@@ -198,7 +196,7 @@ private fun Play(sorting: Sorting, sound: Sound, soundOn: Boolean, setSound: () 
         AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Text("구슬 ${shelf.colours}빛깔을\n모두 모았어요", color = place.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
-                Text(WORDS[shelf.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = place.ink, fontSize = 16.sp)
+                Spacer(Modifier.height(20.dp))
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(place.ink, place.ground)) { Text("다음 선반으로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
             }
         }
