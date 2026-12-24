@@ -14,6 +14,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -78,7 +80,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(hour) { (if (hour.ground.luminance() < .4f) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0)).let { enableEdgeToEdge(it, it) } }
             MaterialTheme(lightColorScheme(primary = hour.ink, surface = hour.ground, onSurface = hour.ink)) {
                 Box(Modifier.fillMaxSize().background(hour.ground)) {
-                    if (album) Album(number - 1, hour) { album = false }
+                    if (album) Album(if (sorting.done) number else number - 1, hour) { album = false }
                     else key(number) {
                         Play(sorting, sound, on, { on = !on; sp.edit { putBoolean("sound", on) } }, { sp.edit { putString("log", it) } }, { album = true }) {
                             sp.edit { putInt("shelf", number + 1); putString("log", "") }; number++
@@ -115,7 +117,7 @@ private fun Play(sorting: Sorting, sound: Sound, soundOn: Boolean, setSound: () 
         val px = LocalDensity.current.density
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
         val wide = w > h; val bar = 60 * px; val gap = 20 * px
-        val area = if (wide) Rect(gap, bar, w * .58f, h - gap) else Rect(gap, bar + gap, w - gap, h - 210 * px)
+        val area = if (wide) Rect(gap, bar, w * .58f, h - bar) else Rect(gap, bar + gap, w - gap, h - 210 * px)
         // A split screen can be lower than the bars; the jars are then small, never of no size.
         val rack = Rack(sorting.count, area.center, area.width.coerceAtLeast(1f), area.height.coerceAtLeast(1f), 96 * px)
 
@@ -123,6 +125,8 @@ private fun Play(sorting: Sorting, sound: Sound, soundOn: Boolean, setSound: () 
         fun changed(from: Offset?) {
             version++; save(sorting.log)
             val move = sorting.last
+            // A bead still on its way has landed as far as the jars are concerned; without this, taking the move back would hide another bead.
+            hops.clear()
             if (from != null && move != null) hops += Hop(sorting.jar(move.second).last(), from, rack.bead(move.second, sorting.jar(move.second).size - 1), move.second)
             pick = -1
             val now = (0 until sorting.count).count { Shelf.full(sorting.jar(it)) }
@@ -192,7 +196,7 @@ private fun Play(sorting: Sorting, sound: Sound, soundOn: Boolean, setSound: () 
             }
         }
         AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
-            Column(Modifier.padding(24.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Text("구슬 ${shelf.colours}빛깔을\n모두 모았어요", color = place.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
                 Text(WORDS[shelf.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = place.ink, fontSize = 16.sp)
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(place.ink, place.ground)) { Text("다음 선반으로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
